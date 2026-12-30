@@ -1,6 +1,7 @@
 package dev.fudan
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
@@ -184,7 +185,16 @@ class MainActivity : Activity() {
             } else {
                 val contract = PermissionController.createRequestPermissionResultContract()
                 @Suppress("DEPRECATION")
-                startActivityForResult(contract.createIntent(this@MainActivity, HealthConnectSource.PERMISSIONS), REQ_PERMISSIONS)
+                try {
+                    startActivityForResult(contract.createIntent(this@MainActivity, HealthConnectSource.PERMISSIONS), REQ_PERMISSIONS)
+                } catch (e: ActivityNotFoundException) {
+                    // The provider reported available but has no permission
+                    // activity on this device (seen on test-farm devices).
+                    // Degrade to the same message as the other failures
+                    // instead of crashing.
+                    statusMessage = t("Health Connect を開けませんでした。", "Could not open Health Connect.")
+                    render()
+                }
             }
         }
     }
